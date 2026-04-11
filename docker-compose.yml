@@ -10,5 +10,7 @@ services:
       TELEGRAM_BOT_TOKEN: "mock_telegram_token"
       TELEGRAM_CHAT_ID: "mock_chat_id"
       REPORT_LOG_FILE: "data/daily_reports.log"
+      ANALYSIS_CACHE_SECONDS: "60"
+      MT5_API_TOKEN: "change_me_mt5_token"
     volumes:
       - ./data:/app/data

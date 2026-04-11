@@ -11,7 +11,7 @@ scheduler = BackgroundScheduler(timezone="UTC")
 
 def run_daily_job() -> None:
     service = TradingIntelService()
-    result = service.run_analysis()
+    result = service.get_latest_analysis(force_refresh=True)
     service.save_report_to_log(result["report"])
     service.push_to_telegram(result["report"])
 

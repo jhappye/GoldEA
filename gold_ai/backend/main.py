@@ -2,15 +2,16 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 
+from gold_ai.backend.config import settings
 from gold_ai.backend.services import TradingIntelService
 from gold_ai.scheduler.daily_job import run_daily_job, start_scheduler, stop_scheduler
 
 
-app = FastAPI(title="Gold AI Trading Intel", version="1.0.0")
+app = FastAPI(title="Gold AI Trading Intel", version="1.1.0")
 service = TradingIntelService()
 
 frontend_dir = Path(__file__).resolve().parents[1] / "frontend"
@@ -33,9 +34,10 @@ def index() -> FileResponse:
 
 
 @app.get("/predict")
-def predict() -> dict:
-    result = service.run_analysis()
+def predict(force_refresh: bool = Query(default=False)) -> dict:
+    result = service.get_latest_analysis(force_refresh=force_refresh)
     return {
+        "generated_at": result["generated_at"],
         "price": result["price"],
         "probability": result["probability"],
         "trend": result["trend"],
@@ -43,15 +45,36 @@ def predict() -> dict:
 
 
 @app.get("/signal")
-def signal() -> dict:
-    result = service.run_analysis()
-    return result["signal"]
+def signal(force_refresh: bool = Query(default=False)) -> dict:
+    result = service.get_latest_analysis(force_refresh=force_refresh)
+    return {"generated_at": result["generated_at"], **result["signal"]}
 
 
 @app.get("/report", response_class=PlainTextResponse)
-def report() -> str:
-    result = service.run_analysis()
+def report(force_refresh: bool = Query(default=False)) -> str:
+    result = service.get_latest_analysis(force_refresh=force_refresh)
     return result["report"]
+
+
+@app.get("/mt5/signal")
+def mt5_signal(token: str = Query(...), force_refresh: bool = Query(default=False)) -> dict:
+    if token != settings.mt5_api_token:
+        raise HTTPException(status_code=401, detail="Invalid token")
+
+    result = service.get_latest_analysis(force_refresh=force_refresh)
+    return {
+        "symbol": "XAUUSD",
+        "generated_at": result["generated_at"],
+        "price": result["price"],
+        "probability": result["probability"],
+        "trend": result["trend"],
+        **result["signal"],
+    }
+
+
+@app.get("/mt5/health")
+def mt5_health() -> dict:
+    return {"status": "ok", "service": "gold-ai", "version": app.version}
 
 
 @app.post("/run-daily-job")

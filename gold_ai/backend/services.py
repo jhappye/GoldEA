@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 from dataclasses import asdict
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
+from threading import Lock
+from typing import Any
 
 import requests
 
@@ -16,11 +18,29 @@ from gold_ai.strategy.signal import generate_signal
 class TradingIntelService:
     def __init__(self) -> None:
         self.data_service = MarketDataService()
+        self._lock = Lock()
+        self._last_analysis: dict[str, Any] | None = None
+        self._last_analysis_at: datetime | None = None
 
-    def run_analysis(self) -> dict:
+    def get_latest_analysis(self, force_refresh: bool = False) -> dict[str, Any]:
+        with self._lock:
+            now = datetime.utcnow()
+            if (
+                not force_refresh
+                and self._last_analysis is not None
+                and self._last_analysis_at is not None
+                and (now - self._last_analysis_at) < timedelta(seconds=settings.analysis_cache_seconds)
+            ):
+                return self._last_analysis
+
+            self._last_analysis = self.run_analysis()
+            self._last_analysis_at = now
+            return self._last_analysis
+
+    def run_analysis(self) -> dict[str, Any]:
         snapshot = self.data_service.get_snapshot()
         indicator_df = build_indicator_frame(snapshot.history)
-        latest = indicator_df.iloc[-1].fillna(method="bfill").fillna(method="ffill")
+        latest = indicator_df.iloc[-1].bfill().ffill()
 
         score = score_market(
             yield_rate=snapshot.us_10y_yield,
@@ -31,8 +51,17 @@ class TradingIntelService:
         )
         signal = generate_signal(score.probability, latest)
 
-        report = self._build_report(snapshot, latest.to_dict(), score.probability, score.trend, asdict(signal), score.real_rate)
+        report = self._build_report(
+            snapshot,
+            latest.to_dict(),
+            score.probability,
+            score.trend,
+            asdict(signal),
+            score.real_rate,
+        )
+
         return {
+            "generated_at": datetime.utcnow().isoformat() + "Z",
             "price": snapshot.price,
             "probability": score.probability,
             "trend": score.trend,
@@ -50,13 +79,13 @@ class TradingIntelService:
         real_rate: float,
     ) -> str:
         return (
-            f"[{datetime.utcnow().isoformat()} UTC] Gold AI Daily Report\\n"
-            f"Current Price: {snapshot.price}\\n"
-            f"Bullish Probability: {probability * 100:.2f}%\\n"
-            f"Trend: {trend.upper()}\\n"
-            f"Signal: {signal['signal']} | Entry: {signal['entry']} | SL: {signal['stop_loss']} | TP: {signal['target']}\\n"
-            f"Real Rate (10Y - Inflation): {real_rate:.2f}\\n"
-            f"ETF Flow: {snapshot.etf_flow_tons} tons | DXY: {snapshot.dxy} | News Sentiment: {snapshot.news_sentiment}\\n"
+            f"[{datetime.utcnow().isoformat()} UTC] Gold AI Daily Report\n"
+            f"Current Price: {snapshot.price}\n"
+            f"Bullish Probability: {probability * 100:.2f}%\n"
+            f"Trend: {trend.upper()}\n"
+            f"Signal: {signal['signal']} | Entry: {signal['entry']} | SL: {signal['stop_loss']} | TP: {signal['target']}\n"
+            f"Real Rate (10Y - Inflation): {real_rate:.2f}\n"
+            f"ETF Flow: {snapshot.etf_flow_tons} tons | DXY: {snapshot.dxy} | News Sentiment: {snapshot.news_sentiment}\n"
             f"Indicators => MA20: {indicators.get('ma20', 0):.2f}, RSI: {indicators.get('rsi', 0):.2f}, "
             f"MACD: {indicators.get('macd', 0):.4f}, MACD Signal: {indicators.get('macd_signal', 0):.4f}"
         )
@@ -65,7 +94,7 @@ class TradingIntelService:
         path = Path(settings.report_log_file)
         path.parent.mkdir(parents=True, exist_ok=True)
         with path.open("a", encoding="utf-8") as fp:
-            fp.write(report + "\\n" + "-" * 80 + "\\n")
+            fp.write(report + "\n" + "-" * 80 + "\n")
 
     def push_to_telegram(self, report: str) -> bool:
         if not settings.telegram_enabled:

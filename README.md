@@ -101,6 +101,16 @@ curl http://localhost:8000/report
 curl -X POST http://localhost:8000/run-daily-job
 ```
 
+5. MT5健康检查：
+```bash
+curl http://localhost:8000/mt5/health
+```
+
+6. MT5专用信号（需token）：
+```bash
+curl "http://localhost:8000/mt5/signal?token=change_me_mt5_token"
+```
+
 ---
 
 ## 6）如何修改配置
@@ -111,6 +121,8 @@ curl -X POST http://localhost:8000/run-daily-job
 - `TELEGRAM_BOT_TOKEN`：Telegram机器人Token
 - `TELEGRAM_CHAT_ID`：Telegram聊天ID
 - `REPORT_LOG_FILE`：每日报告日志文件路径
+- `ANALYSIS_CACHE_SECONDS`：分析缓存秒数（默认60）
+- `MT5_API_TOKEN`：MT5接口访问token
 
 ### 本地运行时配置示例
 
@@ -119,11 +131,27 @@ export TELEGRAM_ENABLED=true
 export TELEGRAM_BOT_TOKEN=123456:ABCDEF
 export TELEGRAM_CHAT_ID=987654321
 export REPORT_LOG_FILE=data/daily_reports.log
+export ANALYSIS_CACHE_SECONDS=60
+export MT5_API_TOKEN=your_secure_token
 uvicorn gold_ai.backend.main:app --host 0.0.0.0 --port 8000
 ```
 
 ### Docker运行时配置
 请直接在 `docker-compose.yml` 的 `environment` 中修改。
+
+---
+
+## 7）MT5集成（可直接上手）
+
+1. 在 MT5 中启用 `Allow WebRequest for listed URL`，并添加 `http://127.0.0.1:8000`
+2. 将 `gold_ai/mt5/GoldAIConnector.mq5` 放入 `MQL5/Experts`
+3. 设置 EA 参数：
+   - `ApiBaseUrl=http://127.0.0.1:8000`
+   - `ApiToken=你的MT5_API_TOKEN`
+   - `PollSeconds=60`
+4. 将 EA 挂到 XAUUSD 图表并开启 AutoTrading
+
+完整详细文档见：`docs/MT5_INTEGRATION_GUIDE.md`
 
 ---
 
@@ -137,5 +165,6 @@ uvicorn gold_ai.backend.main:app --host 0.0.0.0 --port 8000
 - 前端页面展示
 - APScheduler每日自动任务
 - Telegram推送开关
+- MT5集成接口与EA模板
 - Docker / Docker Compose一键部署
 
