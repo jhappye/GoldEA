@@ -8,6 +8,7 @@ from typing import Any
 
 import requests
 
+from gold_ai.analysis.backtest import run_backtest
 from gold_ai.analysis.indicators import build_indicator_frame
 from gold_ai.analysis.scoring import score_market
 from gold_ai.backend.config import settings
@@ -68,6 +69,12 @@ class TradingIntelService:
             "signal": asdict(signal),
             "report": report,
         }
+
+
+    def run_backtest(self) -> dict:
+        history = self.data_service.gold.get_price_history(periods=360)
+        result = run_backtest(history)
+        return result.to_dict()
 
     def _build_report(
         self,

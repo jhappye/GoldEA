@@ -56,6 +56,11 @@ def report(force_refresh: bool = Query(default=False)) -> str:
     return result["report"]
 
 
+@app.get("/backtest")
+def backtest() -> dict:
+    return service.run_backtest()
+
+
 @app.get("/mt5/signal")
 def mt5_signal(token: str = Query(...), force_refresh: bool = Query(default=False)) -> dict:
     if token != settings.mt5_api_token:

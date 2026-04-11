@@ -101,12 +101,17 @@ curl http://localhost:8000/report
 curl -X POST http://localhost:8000/run-daily-job
 ```
 
-5. MT5健康检查：
+5. 回测指标：
+```bash
+curl http://localhost:8000/backtest
+```
+
+6. MT5健康检查：
 ```bash
 curl http://localhost:8000/mt5/health
 ```
 
-6. MT5专用信号（需token）：
+7. MT5专用信号（需token）：
 ```bash
 curl "http://localhost:8000/mt5/signal?token=change_me_mt5_token"
 ```
@@ -141,7 +146,15 @@ uvicorn gold_ai.backend.main:app --host 0.0.0.0 --port 8000
 
 ---
 
-## 7）MT5集成（可直接上手）
+## 7）回测与盈利评估
+
+- 回测文档：`docs/BACKTEST_GUIDE.md`
+- 核心接口：`GET /backtest`
+- 建议先达到 Sharpe、回撤、Profit Factor 的目标后再上模拟盘
+
+---
+
+## 8）MT5集成（可直接上手）
 
 1. 在 MT5 中启用 `Allow WebRequest for listed URL`，并添加 `http://127.0.0.1:8000`
 2. 将 `gold_ai/mt5/GoldAIConnector.mq5` 放入 `MQL5/Experts`
@@ -165,6 +178,7 @@ uvicorn gold_ai.backend.main:app --host 0.0.0.0 --port 8000
 - 前端页面展示
 - APScheduler每日自动任务
 - Telegram推送开关
+- 回测指标接口（Sharpe/回撤/胜率/盈亏比）
 - MT5集成接口与EA模板
 - Docker / Docker Compose一键部署
 
