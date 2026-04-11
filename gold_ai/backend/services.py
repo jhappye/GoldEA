@@ -9,9 +9,11 @@ from typing import Any
 import requests
 
 from gold_ai.analysis.backtest import run_backtest
+from gold_ai.analysis.walkforward import run_walkforward
 from gold_ai.analysis.indicators import build_indicator_frame
 from gold_ai.analysis.scoring import score_market
 from gold_ai.backend.config import settings
+from gold_ai.data.historical import HistoricalPriceRepository
 from gold_ai.data.providers import MarketDataService
 from gold_ai.strategy.signal import generate_signal
 
@@ -19,6 +21,7 @@ from gold_ai.strategy.signal import generate_signal
 class TradingIntelService:
     def __init__(self) -> None:
         self.data_service = MarketDataService()
+        self.historical_repo = HistoricalPriceRepository()
         self._lock = Lock()
         self._last_analysis: dict[str, Any] | None = None
         self._last_analysis_at: datetime | None = None
@@ -74,6 +77,12 @@ class TradingIntelService:
     def run_backtest(self) -> dict:
         history = self.data_service.gold.get_price_history(periods=360)
         result = run_backtest(history)
+        return result.to_dict()
+
+
+    def run_walkforward(self, train_size: int = 240, test_size: int = 60) -> dict:
+        history = self.historical_repo.load_or_mock(periods=max(train_size * 3, 720))
+        result = run_walkforward(history, train_size=train_size, test_size=test_size)
         return result.to_dict()
 
     def _build_report(

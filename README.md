@@ -106,12 +106,17 @@ curl -X POST http://localhost:8000/run-daily-job
 curl http://localhost:8000/backtest
 ```
 
-6. MT5健康检查：
+6. Walk-forward验证：
+```bash
+curl "http://localhost:8000/walkforward?train_size=240&test_size=60"
+```
+
+7. MT5健康检查：
 ```bash
 curl http://localhost:8000/mt5/health
 ```
 
-7. MT5专用信号（需token）：
+8. MT5专用信号（需token）：
 ```bash
 curl "http://localhost:8000/mt5/signal?token=change_me_mt5_token"
 ```
@@ -149,7 +154,8 @@ uvicorn gold_ai.backend.main:app --host 0.0.0.0 --port 8000
 ## 7）回测与盈利评估
 
 - 回测文档：`docs/BACKTEST_GUIDE.md`
-- 核心接口：`GET /backtest`
+- 核心接口：`GET /backtest`、`GET /walkforward`
+- 推荐提供真实历史数据：`data/xauusd_real.csv`（至少包含 `close` 列）
 - 建议先达到 Sharpe、回撤、Profit Factor 的目标后再上模拟盘
 
 ---
@@ -192,6 +198,7 @@ CI 已配置：`.github/workflows/ci.yml`，推送后会自动运行测试。
 - APScheduler每日自动任务
 - Telegram推送开关
 - 回测指标接口（Sharpe/回撤/胜率/盈亏比）
+- Walk-forward样本外验证接口
 - MT5集成接口与EA模板
 - Docker / Docker Compose一键部署
 

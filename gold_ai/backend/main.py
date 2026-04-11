@@ -61,6 +61,11 @@ def backtest() -> dict:
     return service.run_backtest()
 
 
+@app.get("/walkforward")
+def walkforward(train_size: int = Query(default=240, ge=120), test_size: int = Query(default=60, ge=20)) -> dict:
+    return service.run_walkforward(train_size=train_size, test_size=test_size)
+
+
 @app.get("/mt5/signal")
 def mt5_signal(token: str = Query(...), force_refresh: bool = Query(default=False)) -> dict:
     if token != settings.mt5_api_token:
