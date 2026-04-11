@@ -44,7 +44,7 @@ curl "http://127.0.0.1:8000/mt5/signal?token=your_secure_token"
 ## 4. 安装 EA 到 MT5
 
 1. 打开 MT5 → `File` → `Open Data Folder`
-2. 进入 `MQL5/Experts`
+2. 进入 `MQL5/Experts`（在部分中文资料里也叫 Advisors 目录，但 MT5 实际目录名是 Experts）
 3. 把 `gold_ai/mt5/GoldAIConnector.mq5` 复制进去
 4. 回到 MT5 的 `Navigator`，右键 `Expert Advisors` → `Refresh`
 5. 把 `GoldAIConnector` 拖到 `XAUUSD` 图表

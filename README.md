@@ -180,7 +180,7 @@ python scripts/fetch_xauusd_data.py
 ## 8）MT5集成（可直接上手）
 
 1. 在 MT5 中启用 `Allow WebRequest for listed URL`，并添加 `http://127.0.0.1:8000`
-2. 将 `gold_ai/mt5/GoldAIConnector.mq5` 放入 `MQL5/Experts`
+2. 将 `gold_ai/mt5/GoldAIConnector.mq5` 放入 `MQL5/Experts`（即 EA/Advisors 对应目录）
 3. 设置 EA 参数：
    - `ApiBaseUrl=http://127.0.0.1:8000`
    - `ApiToken=你的MT5_API_TOKEN`
