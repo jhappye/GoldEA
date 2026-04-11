@@ -168,6 +168,17 @@ uvicorn gold_ai.backend.main:app --host 0.0.0.0 --port 8000
 
 ---
 
+
+## 9）测试
+
+安装依赖后执行：
+
+```bash
+pytest -q
+```
+
+---
+
 ## 项目功能清单（已实现）
 
 - FastAPI后端API：`/predict`、`/signal`、`/report`

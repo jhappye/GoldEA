@@ -50,7 +50,7 @@ def run_backtest(price_df: pd.DataFrame) -> BacktestResult:
     frame["position"] = 0
     frame.loc[frame["prob"] > 0.6, "position"] = 1
     frame.loc[frame["prob"] < 0.4, "position"] = -1
-    frame["position"] = frame["position"].replace(0, method="ffill").fillna(0)
+    frame["position"] = frame["position"].replace(0, pd.NA).ffill().fillna(0)
 
     frame["ret"] = frame["close"].pct_change().fillna(0)
     frame["strategy_ret"] = frame["position"].shift(1).fillna(0) * frame["ret"]
