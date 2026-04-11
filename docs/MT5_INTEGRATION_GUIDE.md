@@ -103,3 +103,18 @@ curl "http://127.0.0.1:8000/mt5/signal?token=your_secure_token"
 - 开启日志轮转，监控 API 可用性
 - 先模拟盘回测 2~4 周再实盘
 
+
+
+## 11. MT5 是否可以跑真实数据？
+
+可以。
+
+- **执行层**：MT5 下单价格来自你连接的经纪商实时行情（真实/模拟取决于账户类型）。
+- **信号层**：Gold AI 后端可使用真实历史数据 CSV（`data/xauusd_real.csv`）进行回测与策略验证。
+
+建议流程：
+1. 先运行 `python scripts/fetch_xauusd_data.py` 准备历史数据
+2. 先通过 `/backtest` + `/walkforward` 验证
+3. 再用 MT5 模拟账户联调
+4. 最后小资金实盘
+

@@ -12,7 +12,13 @@
 
 ## 2. 准备真实历史数据（推荐）
 
-在项目根目录创建文件：`data/xauusd_real.csv`
+优先使用脚本自动下载：
+
+```bash
+python scripts/fetch_xauusd_data.py
+```
+
+或手动在项目根目录创建文件：`data/xauusd_real.csv`
 
 CSV 至少包含：
 

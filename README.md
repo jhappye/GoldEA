@@ -149,6 +149,15 @@ uvicorn gold_ai.backend.main:app --host 0.0.0.0 --port 8000
 ### Docker运行时配置
 请直接在 `docker-compose.yml` 的 `environment` 中修改。
 
+
+### 快速下载真实黄金历史数据（推荐）
+
+```bash
+python scripts/fetch_xauusd_data.py
+```
+
+脚本会生成：`data/xauusd_real.csv`（包含 `date,close`）。
+
 ---
 
 ## 7）回测与盈利评估
