@@ -177,6 +177,8 @@ uvicorn gold_ai.backend.main:app --host 0.0.0.0 --port 8000
 pytest -q
 ```
 
+CI 已配置：`.github/workflows/ci.yml`，推送后会自动运行测试。
+
 ---
 
 ## 项目功能清单（已实现）

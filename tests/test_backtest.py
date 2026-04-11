@@ -1,14 +1,14 @@
+from pathlib import Path
+
 import pandas as pd
 
 from gold_ai.analysis.backtest import run_backtest
 
 
 def test_backtest_returns_metrics() -> None:
-    prices = pd.DataFrame(
-        {
-            "close": [2000 + i * 0.5 for i in range(120)],
-        }
-    )
+    fixture = Path(__file__).parent / "fixtures" / "xauusd_sample.csv"
+    prices = pd.read_csv(fixture)
+
     result = run_backtest(prices).to_dict()
     expected_keys = {
         "total_return",
@@ -20,3 +20,4 @@ def test_backtest_returns_metrics() -> None:
         "trades",
     }
     assert expected_keys.issubset(result.keys())
+    assert result["trades"] >= 0
