@@ -121,6 +121,14 @@ curl http://localhost:8000/mt5/health
 curl "http://localhost:8000/mt5/signal?token=change_me_mt5_token"
 ```
 
+
+如果你在服务器上 `curl` 本机地址出现 `502 Bad Gateway`，先执行：
+
+```bash
+export NO_PROXY=127.0.0.1,localhost
+curl --noproxy "*" -i http://127.0.0.1:8000/mt5/health
+```
+
 ---
 
 ## 6）如何修改配置

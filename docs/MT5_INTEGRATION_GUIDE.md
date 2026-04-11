@@ -96,6 +96,12 @@ curl "http://127.0.0.1:8000/mt5/signal?token=your_secure_token"
 - 检查账户交易权限
 - 检查合约最小手数与 `LotSize`
 
+
+### Q4: 本机 curl 返回 502 Bad Gateway
+- 通常是系统代理把 `127.0.0.1` 请求转发走了代理。
+- 先用：`curl --noproxy "*" -i http://127.0.0.1:8000/mt5/health`
+- 或设置：`export NO_PROXY=127.0.0.1,localhost`
+
 ## 10. 上线建议（生产）
 
 - 用 VPS 部署 FastAPI + HTTPS 反向代理
